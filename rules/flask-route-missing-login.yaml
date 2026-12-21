@@ -1,0 +1,31 @@
+rules:
+  - id: flask-route-missing-login
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Admin route $FUNC() has no @login_required decorator, so anyone who
+      can reach the server can call it.
+    metadata:
+      category: security
+      cwe: "CWE-306: Missing Authentication for Critical Function"
+      owasp: "A01:2021 - Broken Access Control"
+    patterns:
+      - pattern-inside: |
+          @$ROUTER.$VERB($PATH, ...)
+          def $FUNC(...):
+            ...
+      - pattern-not-inside: |
+          @$ROUTER.$VERB($PATH, ...)
+          @login_required
+          def $FUNC(...):
+            ...
+      - pattern: |
+          def $FUNC(...):
+            ...
+      - metavariable-regex:
+          metavariable: $VERB
+          regex: ^(route|get|post|put|patch|delete)$
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: ^["']/admin
+      - focus-metavariable: $FUNC

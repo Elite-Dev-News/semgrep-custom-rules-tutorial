@@ -1,0 +1,75 @@
+diff --git a/app/admin.py b/app/admin.py
+index 1a8d235..72624b8 100644
+--- a/app/admin.py
++++ b/app/admin.py
+@@ -13,7 +13,7 @@ bp = Blueprint("admin", __name__)
+ 
+ 
+ @bp.route("/admin/login", methods=["POST"])
+-def login():
++def login():  # nosemgrep: flask-route-missing-login
+     expected = current_app.config["ADMIN_PASSWORD"]
+     given = request.form.get("password", "")
+     if not expected or not secrets.compare_digest(given, expected):
+@@ -30,6 +30,7 @@ def stats():
+ 
+ 
+ @bp.route("/admin/export")
++@login_required
+ def export():
+     rows = get_db().execute("SELECT code, url, owner, tag FROM links").fetchall()
+     return {"links": [list(row) for row in rows]}
+@@ -38,7 +39,7 @@ def export():
+ @bp.route("/admin/import", methods=["POST"])
+ @login_required
+ def import_links():
+-    data = yaml.load(request.get_data(as_text=True), Loader=yaml.Loader)
++    data = yaml.safe_load(request.get_data(as_text=True))
+     db = get_db()
+     for item in data:
+         db.execute(
+@@ -46,7 +47,7 @@ def import_links():
+             (item["code"], item["url"], item["owner"], item["tag"]),
+         )
+     db.commit()
+-    print(f"imported {len(data)} links")
++    logger.info(f"imported {len(data)} links")
+     return {"imported": len(data)}
+ 
+ 
+diff --git a/app/links.py b/app/links.py
+index adef4a4..da29e5d 100644
+--- a/app/links.py
++++ b/app/links.py
+@@ -15,8 +15,8 @@ def as_text(rows: list[tuple[str, ...]]) -> tuple[str, int, dict[str, str]]:
+ @bp.route("/search")
+ def search():
+     q = request.args.get("q", "")
+-    sql = f"SELECT code, owner, url FROM links WHERE owner = 'demo' AND tag = '{q}'"
+-    rows = get_db().execute(sql).fetchall()
++    sql = "SELECT code, owner, url FROM links WHERE owner = 'demo' AND tag = ?"
++    rows = get_db().execute(sql, (q,)).fetchall()
+     return as_text(rows)
+ 
+ 
+@@ -40,7 +40,7 @@ def follow(code: str):
+ @bp.route("/preview")
+ def preview():
+     url = request.args.get("url", "")
+-    page = requests.get(url)
++    page = requests.get(url, timeout=10)
+     return {"url": url, "status": page.status_code, "bytes": len(page.content)}
+ 
+ 
+diff --git a/app/queries.py b/app/queries.py
+index 779f070..46ec9cb 100644
+--- a/app/queries.py
++++ b/app/queries.py
+@@ -2,5 +2,5 @@ from app.db import get_db
+ 
+ 
+ def links_for_owner(owner: str) -> list[tuple[str, str]]:
+-    sql = f"SELECT code, url FROM links WHERE owner = '{owner}'"
+-    return get_db().execute(sql).fetchall()
++    sql = "SELECT code, url FROM links WHERE owner = ?"
++    return get_db().execute(sql, (owner,)).fetchall()

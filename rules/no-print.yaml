@@ -1,0 +1,12 @@
+rules:
+  - id: no-print
+    languages: [python]
+    severity: INFO
+    message: >-
+      Use the module logger instead of print(), so the message gets a level,
+      a timestamp and goes where the app's logging is configured.
+    metadata:
+      category: convention
+      convention: every module defines logger = logging.getLogger(__name__)
+    pattern: print($...ARGS)
+    fix: logger.info($...ARGS)

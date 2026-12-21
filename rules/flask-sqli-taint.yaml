@@ -1,0 +1,31 @@
+rules:
+  - id: flask-sqli-taint
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Request data reaches a SQL string passed to execute(). Use a ? placeholder
+      and pass the value as a parameter instead.
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      owasp: "A03:2021 - Injection"
+    pattern-sources:
+      - pattern-either:
+          - pattern: flask.request.args
+          - pattern: flask.request.form
+          - pattern: flask.request.values
+          - pattern: flask.request.cookies
+          - pattern: flask.request.headers
+          - pattern: flask.request.get_json(...)
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: int(...)
+          - pattern: float(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: $DB.execute($SQL, ...)
+              - pattern-inside: $DB.executemany($SQL, ...)
+              - pattern-inside: $DB.executescript($SQL)
+          - focus-metavariable: $SQL

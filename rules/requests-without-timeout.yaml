@@ -1,0 +1,20 @@
+rules:
+  - id: requests-without-timeout
+    languages: [python]
+    severity: WARNING
+    message: >-
+      requests.$METHOD() has no timeout, so one slow server can hang this worker
+      forever. Pass timeout= in seconds.
+    metadata:
+      category: reliability
+      cwe: "CWE-400: Uncontrolled Resource Consumption"
+      references:
+        - https://requests.readthedocs.io/en/latest/user/advanced/#timeouts
+    patterns:
+      - pattern: requests.$METHOD($...ARGS)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(get|post|put|patch|delete|head|options|request)$
+      - pattern-not: requests.$METHOD(..., timeout=$T, ...)
+      - pattern-not: requests.$METHOD(..., **$KWARGS)
+    fix: requests.$METHOD($...ARGS, timeout=10)

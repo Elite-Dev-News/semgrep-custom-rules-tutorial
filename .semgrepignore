@@ -1,0 +1,8 @@
+# A .semgrepignore replaces Semgrep's built-in ignore list, so list everything here.
+.git/
+.venv/
+venv/
+__pycache__/
+*.db
+# Rule test files contain the bugs on purpose; `semgrep --test rules/` still runs them.
+rules/

@@ -1,0 +1,8 @@
+- code: rs1
+  url: https://doc.rust-lang.org/book/
+  owner: demo
+  tag: rust
+- code: go1
+  url: https://go.dev/doc/
+  owner: demo
+  tag: go
