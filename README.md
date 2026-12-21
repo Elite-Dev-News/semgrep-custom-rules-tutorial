@@ -1,6 +1,6 @@
 # Semgrep tutorial: write custom rules that catch real bugs
 
-Companion repo for the Elite Dev News video: VIDEO_URL
+Companion repo for the Elite Dev News video: https://youtu.be/IUitZEcvL2k
 
 `shortlinks` is a tiny Flask 3 link shortener with the kind of bugs a beginner really
 writes: a SQL query built with an f-string, an HTTP call with no timeout, an admin page
@@ -100,13 +100,12 @@ Because `app/` keeps its bugs, the push scan on `main` fails until you apply
 
 | Chapter | Files |
 |---|---|
-| VIDEO_URL | `app/links.py` (`/search`), `fixes.patch` |
-| VIDEO_URL | `rules/requests-without-timeout.yaml`, `rules/requests-without-timeout.py` |
-| VIDEO_URL | `rules/flask-route-missing-login.yaml`, `app/admin.py` |
-| VIDEO_URL | `rules/flask-sqli-taint.yaml`, `app/queries.py` |
-| VIDEO_URL | `rules/unsafe-yaml-or-shell.yaml`, `rules/no-print.yaml` |
-| VIDEO_URL | `rules/*.py`, `rules/*.fixed.py` |
-| VIDEO_URL | `.github/workflows/semgrep.yml`, `.semgrepignore` |
+| [0:00 Cold open: the SQL injection](https://youtu.be/IUitZEcvL2k) | `app/links.py` (`/search`), `fixes.patch` |
+| [1:15 First scan (registry rules)](https://youtu.be/IUitZEcvL2k?t=75) | `rules/` (none yet: registry only) |
+| [2:35 Your first rule, pattern-not, autofix](https://youtu.be/IUitZEcvL2k?t=155) | `rules/requests-without-timeout.yaml`, `rules/requests-without-timeout.py` |
+| [5:16 pattern-inside: missing login, bans](https://youtu.be/IUitZEcvL2k?t=316) | `rules/flask-route-missing-login.yaml`, `app/admin.py`, `rules/unsafe-yaml-or-shell.yaml`, `rules/no-print.yaml` |
+| [7:38 Taint mode: SQL injection](https://youtu.be/IUitZEcvL2k?t=458) | `rules/flask-sqli-taint.yaml`, `app/queries.py` |
+| [10:17 Test, validate, CI, baseline](https://youtu.be/IUitZEcvL2k?t=617) | `rules/*.py`, `rules/*.fixed.py`, `.github/workflows/semgrep.yml`, `.semgrepignore` |
 
 ## Versions
 
